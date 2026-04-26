@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PipeMerge - Pitch Deck</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #02040a;
+      --bg-surface: rgba(13, 17, 23, 0.7);
+      --accent-cyan: #22d3ee;
+      --accent-blue: #60a5fa;
+      --text-main: #ededed;
+      --text-muted: #9ca3af;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-glow: linear-gradient(135deg, rgba(34, 211, 238, 0.5), rgba(96, 165, 250, 0.5));
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      line-height: 1.7;
+      overflow: hidden;
+      background-image:
+        radial-gradient(circle at top center, rgba(34, 211, 238, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at bottom right, rgba(96, 165, 250, 0.06) 0%, transparent 50%);
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      margin-top: 0;
+    }
+
+    h1 {
+      font-size: clamp(2.5rem, 4vw, 4rem);
+      line-height: 1.1;
+      background: linear-gradient(to right, #ffffff, #a1a1aa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 24px;
+    }
+
+    h2 {
+      font-size: clamp(2rem, 3vw, 2.5rem);
+      margin-bottom: 32px;
+    }
+
+    p {
+      margin: 0 0 16px;
+    }
+
+    .sub {
+      color: var(--text-muted);
+      font-size: 1.25rem;
+      margin-bottom: 40px;
+      max-width: 800px;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 99px;
+      border: 1px solid rgba(34, 211, 238, 0.2);
+      background: rgba(34, 211, 238, 0.05);
+      color: var(--accent-cyan);
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 24px;
+      width: fit-content;
+    }
+
+    .stage {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      padding: 40px;
+    }
+
+    .slide-container {
+      position: relative;
+      width: min(100%, 1280px);
+      aspect-ratio: 16 / 9;
+      max-height: 85vh;
+      background: var(--bg-surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .topbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 40px;
+      z-index: 10;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .logo {
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -0.03em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+    }
+
+    .logo-icon {
+      width: 20px;
+      height: 20px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      border-radius: 6px;
+      box-shadow: 0 0 15px rgba(34, 211, 238, 0.4);
+    }
+
+    .counter {
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .slides-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding-top: 80px;
+      /* space for topbar */
+      padding-bottom: 80px;
+      /* space for bottom nav */
+    }
+
+    .slide {
+      position: absolute;
+      top: 80px;
+      left: 0;
+      right: 0;
+      bottom: 80px;
+      padding: 0 80px;
+      opacity: 0;
+      transform: translateY(30px);
+      pointer-events: none;
+      transition: opacity 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .card {
+      position: relative;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 28px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.6), rgba(96, 165, 250, 0.2), transparent 60%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: -1;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+      transform: skewX(-20deg);
+      transition: 0s;
+      z-index: -1;
+    }
+
+    .card:hover::after {
+      animation: shimmer 0.7s forwards;
+    }
+
+    @keyframes shimmer {
+      100% {
+        left: 200%;
+      }
+    }
+
+    .card h3 {
+      margin: 0 0 12px;
+      font-size: 1.25rem;
+      color: #fff;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin: 0;
+    }
+
+    .big-stat {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+      line-height: 1;
+    }
+
+    ul,
+    ol {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    ul li,
+    ol li {
+      position: relative;
+      padding-left: 36px;
+      margin-bottom: 16px;
+      font-size: 1.1rem;
+      color: var(--text-muted);
+    }
+
+    ul li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 6px;
+      width: 18px;
+      height: 18px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2322d3ee'%3E%3Cpath fill-rule='evenodd' d='M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z' clip-rule='evenodd'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    ol {
+      counter-reset: custom-counter;
+    }
+
+    ol li {
+      padding-left: 40px;
+    }
+
+    ol li::before {
+      counter-increment: custom-counter;
+      content: counter(custom-counter);
+      position: absolute;
+      left: 0;
+      top: 2px;
+      width: 24px;
+      height: 24px;
+      background: rgba(34, 211, 238, 0.1);
+      color: var(--accent-cyan);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid rgba(34, 211, 238, 0.2);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 0.9em;
+      color: #e2e8f0;
+    }
+
+    pre {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px;
+      overflow-x: auto;
+      color: var(--accent-blue);
+      font-size: 0.9em;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .highlight-box {
+      margin-top: 24px;
+      padding: 16px 20px;
+      border-left: 3px solid #34d399;
+      background: linear-gradient(90deg, rgba(52, 211, 153, 0.08), transparent);
+      border-radius: 0 8px 8px 0;
+      color: #e2e8f0;
+    }
+
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 40px;
+      z-index: 10;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 12px;
+    }
+
+    button {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .hint {
+      color: var(--text-muted);
+      font-size: 13px;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="stage">
+    <div class="slide-container">
+
+      <div class="topbar">
+        <div class="logo">
+          <div class="logo-icon"></div>
+          PipeMerge
+        </div>
+        <div class="counter" id="counter">1 / 12</div>
+      </div>
+
+      <div class="slides-wrapper">
+        <!-- Slide 1 -->
+        <section class="slide active">
+          <span class="kicker">PipeMerge Engine</span>
+          <h1>Scale B2B Outreach.<br>Uncompromised Personalization.</h1>
+          <p class="sub">A seamless, async mail-merge layer bridging Pipedrive CRM and Gmail, supercharged with
+            queue-based delivery and Lemon Squeezy billing.</p>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Ideal Customer Profile</h3>
+              <p>Growth-focused sales teams, founder-led outbound, and SMBs requiring high-volume, highly-tailored
+                campaigns without the manual overhead.</p>
+            </div>
+            <div class="card">
+              <h3>The ROI Equation</h3>
+              <p>Maximize email throughput and deliverability while drastically reducing rep workload and front-end
+                freezing issues.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 2 -->
+        <section class="slide">
+          <span class="kicker">The Outreach Bottleneck</span>
+          <h2>Manual Outbound is Stifling Revenue Growth</h2>
+          <ul>
+            <li><strong>Inefficient Workflow:</strong> Sales reps waste hours copy-pasting individual emails from CRM
+              data.</li>
+            <li><strong>Quality Degradation:</strong> Personalization suffers drastically as campaign volume scales up.
+            </li>
+            <li><strong>System Instability:</strong> Mass sending directly from the browser causes UI freezes and silent
+              failures.</li>
+            <li><strong>Fragmented Data:</strong> Inconsistent tracking of open rates, clicks, and actual delivery
+              metrics.</li>
+          </ul>
+        </section>
+
+        <!-- Slide 3 -->
+        <section class="slide">
+          <span class="kicker">The PipeMerge Engine</span>
+          <h2>CRM Precision Meets Asynchronous Automation</h2>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Engineering Stack</h3>
+              <ul>
+                <li>Direct Pipedrive recipient ingestion</li>
+                <li>Dynamic template personalization tags</li>
+                <li>Robust queue-based delivery (Celery + Redis)</li>
+                <li>Granular per-email analytics tracking</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Monetization Layer</h3>
+              <ul>
+                <li>Native Lemon Squeezy checkout integration</li>
+                <li>Webhook-driven subscription lifecycle</li>
+                <li>Automated tier-based quota enforcement</li>
+                <li>Frictionless self-serve upgrade paths</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 4 -->
+        <section class="slide">
+          <span class="kicker">Architecture Workflow</span>
+          <h2>Frictionless Execution Pipeline</h2>
+          <div class="grid-2">
+            <ol>
+              <li>Authenticate to active token state.</li>
+              <li>Establish Gmail & Pipedrive OAuth links.</li>
+              <li>Ingest recipient payload directly from CRM.</li>
+              <li>Draft campaign using dynamic CRM data tags.</li>
+            </ol>
+            <ol start="5">
+              <li>Dispatch workload to background queue.</li>
+              <li>Monitor sent/failed/open/click telemetry.</li>
+              <li>Hit quota limits, trigger automated upgrade.</li>
+            </ol>
+          </div>
+        </section>
+
+        <!-- Slide 5 -->
+        <section class="slide">
+          <span class="kicker">Infrastructure</span>
+          <h2>Production-Ready Core Capabilities</h2>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Auth & Security</h3>
+              <p>Enterprise-grade JWT access/refresh strategies, automatic token rotation, and AES-encrypted OAuth
+                storage.</p>
+            </div>
+            <div class="card">
+              <h3>Delivery Engine</h3>
+              <p>Decoupled asynchronous queue handling API rate limits, automatic retries, and rigid quota controls.</p>
+            </div>
+            <div class="card">
+              <h3>Composer UX</h3>
+              <p>High-performance rich text editor featuring dynamic tag injection and persistent campaign drafting.</p>
+            </div>
+            <div class="card">
+              <h3>Billing Infrastructure</h3>
+              <p>Lemon Squeezy webhooks instantly sync plan statuses and quotas directly to the user's operational
+                limits.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 6 -->
+        <section class="slide">
+          <span class="kicker">Value Proposition</span>
+          <h2>Driving Operational Leverage</h2>
+          <div class="grid-2">
+            <div class="card">
+              <div class="big-stat">10x</div>
+              <h3>Velocity</h3>
+              <p>Eradicate manual data entry, accelerating campaign launch times exponentially.</p>
+            </div>
+            <div class="card">
+              <div class="big-stat">1:1</div>
+              <h3>Relevance</h3>
+              <p>Maintain hyper-personalized messaging even at enterprise-scale sending volumes.</p>
+            </div>
+            <div class="card">
+              <div class="big-stat">99%</div>
+              <h3>Uptime</h3>
+              <p>Background queue architecture entirely eliminates browser-side bottlenecks and timeouts.</p>
+            </div>
+            <div class="card">
+              <div class="big-stat">MRR</div>
+              <h3>Scalability</h3>
+              <p>Hardcoded plan limitations pave a clear, frictionless path to recurring revenue.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 7 -->
+        <section class="slide">
+          <span class="kicker">Technical Readiness</span>
+          <h2>System Reliability & API Stability</h2>
+          <ul>
+            <li><code>/api/auth/me</code> robust authenticated flow returning consistent <code>200 OK</code>.</li>
+            <li><code>/api/billing/status</code> serving accurate, real-time plan and quota telemetry payloads.</li>
+            <li><code>/api/campaigns</code> engineered to perfectly handle auth edge-cases and payload validation.</li>
+            <li>Frontend UI components hardened against regressions, including modal stability.</li>
+            <li>Complete local development parity achieved via Dockerized infrastructure & seed data.</li>
+          </ul>
+        </section>
+
+        <!-- Slide 8 -->
+        <section class="slide">
+          <span class="kicker">Growth Strategy</span>
+          <h2>Laser-Focused Market Entry</h2>
+          <ul>
+            <li><strong>Target ICP:</strong> Agile B2B sales teams heavily invested in Pipedrive and Google Workspace.
+            </li>
+            <li><strong>Market Positioning:</strong> "The raw power of enterprise outbound, without the clunky
+              complexity."</li>
+            <li><strong>Initial Wedge:</strong> Lightning-fast setup and deep, zero-config personalization utilizing
+              existing CRM data.</li>
+            <li><strong>Expansion Vectors:</strong> Advanced analytics depth, community template marketplaces, and
+              multi-seat team collaboration.</li>
+          </ul>
+        </section>
+
+        <!-- Slide 9 -->
+        <section class="slide">
+          <span class="kicker">Revenue Model</span>
+          <h2>Scalable Subscription Tiers</h2>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Lite Tier</h3>
+              <p>Aggressive entry point. Low quota caps optimized for seamless onboarding and immediate value
+                realization.</p>
+            </div>
+            <div class="card">
+              <h3>Power Tier</h3>
+              <p>The core revenue driver. High-volume sending limits engineered for active daily sales operations.</p>
+            </div>
+            <div class="card">
+              <h3>Enterprise Tier</h3>
+              <p>Uncapped potential. Custom infrastructure routing, dedicated IP setups, and premium SLA support.</p>
+            </div>
+            <div class="card">
+              <h3>The Upgrade Path</h3>
+              <p>Contextual, in-app triggers seamlessly route users to Lemon Squeezy checkouts exactly when quotas max
+                out.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 10 -->
+        <section class="slide">
+          <span class="kicker">Live Demonstration</span>
+          <h2>Experience the Workflow</h2>
+          <ol>
+            <li>Initialize application state with connected Google and Pipedrive accounts.</li>
+            <li>Execute a real-time recipient payload fetch from the CRM instance.</li>
+            <li>Construct a campaign utilizing dynamic variable injection.</li>
+            <li>Trigger the dispatch and monitor the asynchronous Celery worker logs.</li>
+            <li>Simulate a quota cap and initiate the native billing upgrade sequence.</li>
+          </ol>
+          <pre><code>$ docker compose -f infra/docker-compose.yml logs -f backend worker</code></pre>
+        </section>
+
+        <!-- Slide 11 -->
+        <section class="slide">
+          <span class="kicker">Execution Strategy</span>
+          <h2>Anticipating Bottlenecks & Mitigations</h2>
+          <ul>
+            <li><strong>OAuth Integration Friction</strong><br><span
+                style="color: var(--text-muted); font-size: 0.95em;">Mitigated via streamlined onboarding checklists and
+                explicit test-user scaffolding.</span></li>
+            <li><strong>Deliverability Variance</strong><br><span
+                style="color: var(--text-muted); font-size: 0.95em;">Addressed through strict sender best-practices
+                enforcement and algorithmic sending delays.</span></li>
+            <li><strong>External Webhook Failures</strong><br><span
+                style="color: var(--text-muted); font-size: 0.95em;">Engineered idempotent webhook handlers coupled with
+                automated retry monitors.</span></li>
+            <li><strong>Initial Setup Complexity</strong><br><span
+                style="color: var(--text-muted); font-size: 0.95em;">Future milestone: Implementation of a frictionless,
+                multi-step guided setup wizard.</span></li>
+          </ul>
+        </section>
+
+        <!-- Slide 12 -->
+        <section class="slide">
+          <span class="kicker">Next Steps</span>
+          <h2>Deploying the Live Pilot</h2>
+          <p class="sub">The core engine is operational. Authentication, asynchronous campaign dispatch, OAuth
+            synchronization, and billing infrastructure are fully deployed.</p>
+          <div class="highlight-box">
+            <strong>Immediate Objective:</strong> Onboard the first cohort of pilot users, capture critical
+            conversion/retention telemetry, and rapidly iterate on onboarding and analytics capabilities.
+          </div>
+        </section>
+
+      </div>
+
+      <div class="bottom-nav">
+        <div class="hint">Use ← / → arrow keys to navigate</div>
+        <div class="nav-buttons">
+          <button id="prev">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+            Previous
+          </button>
+          <button id="next">
+            Next
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const counter = document.getElementById("counter");
+    const prev = document.getElementById("prev");
+    const next = document.getElementById("next");
+    let index = 0;
+
+    function render() {
+      slides.forEach((slide, i) => {
+        if (i === index) {
+          slide.classList.add("active");
+        } else {
+          slide.classList.remove("active");
+        }
+      });
+      counter.textContent = `${index + 1} / ${slides.length}`;
+
+      // Update button states
+      prev.style.opacity = index === 0 ? "0.5" : "1";
+      prev.style.pointerEvents = index === 0 ? "none" : "auto";
+      next.style.opacity = index === slides.length - 1 ? "0.5" : "1";
+      next.style.pointerEvents = index === slides.length - 1 ? "none" : "auto";
+    }
+
+    function go(delta) {
+      index = Math.max(0, Math.min(slides.length - 1, index + delta));
+      render();
+    }
+
+    prev.addEventListener("click", () => go(-1));
+    next.addEventListener("click", () => go(1));
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") go(1);
+      if (e.key === "ArrowLeft") go(-1);
+    });
+
+    // Initialize
+    render();
+  </script>
+</body>
+
+</html>
